@@ -137,21 +137,15 @@ python eval/elo.py ./SolarRenderer-Data/results/judge/heldout/*.jsonl ./judge/so
 files, with a tie counting half a win to each side, and reports each method on the Elo scale: 400 points per factor of
 ten in odds, mean of the rated methods 1000. Every method also plays one virtual tie against a fixed reference, so a
 method that loses every comparison still gets a finite rating. The interval resamples the same units as the net
-score, 400 draws. `--methods` rates only the listed methods, from the comparisons among them; on the released
-verdicts, the nine methods of the paper's main table give its Elo columns:
-
-```bash
-python eval/elo.py ./SolarRenderer-Data/results/judge/hard/*.jsonl --split hard --methods solarrenderer,lynnreal_omni,\
-control_model_50step,official_backbone_50step,pai_controlnet_union,streaming_cwm,streamrender_h3,cosmos_transfer2_5,\
-wan2_2_vace_fun
-```
-
-The causal variant (`results/solarrenderer_causal`) is judged only against SolarRenderer. Adding its verdicts and
-`solarrenderer_causal` as a tenth method rates it and moves the other nine by a few points at most; shifting all ten
-ratings so that the other nine average 1000 gives its row in the paper:
+score, 400 draws. `--methods` rates only the listed methods, from the comparisons among them. The released verdicts
+cover every pair among the ten methods of the paper's main table, the causal variant included, and these ten give its
+Elo columns:
 
 ```bash
 python eval/elo.py ./SolarRenderer-Data/results/judge/hard/*.jsonl --split hard --methods solarrenderer,lynnreal_omni,\
 control_model_50step,official_backbone_50step,pai_controlnet_union,streaming_cwm,streamrender_h3,cosmos_transfer2_5,\
 wan2_2_vace_fun,solarrenderer_causal
 ```
+
+Rating from the comparisons with SolarRenderer alone (`solarrenderer__vs__*.jsonl`) fits fewer pairs and gives
+slightly different ratings.
