@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Seo from '../components/Seo.astro';
 import '../styles/page.css';
 import Hero from '../components/Hero';
 import StructureGallery from '../components/StructureGallery';
@@ -78,6 +79,7 @@ const ogImage = Astro.site ? new URL(media('media/film/solarrenderer-film.jpg'),
     <meta name="twitter:image" content={ogImage} />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap" />
     <link rel="preload" href={mulishFontUrl} as="font" type="font/woff2" crossorigin />
+      <Seo paper={paper} ogImage={ogImage} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

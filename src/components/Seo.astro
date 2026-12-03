@@ -1,0 +1,75 @@
+---
+// Machine-readable metadata for search engines, Google Scholar and AI agents:
+// the canonical URL, Highwire citation_* tags, and schema.org JSON-LD.
+// Everything comes from src/data/paper.json; the arXiv id is read from paperPath,
+// so filling in the arXiv link updates every tag here.
+interface Author { name: string; aff?: number[]; affiliations?: number[]; url?: string }
+interface Paper {
+  title: string; short?: string; description?: string; venue?: string; bibtex?: string;
+  authors: Author[]; affiliations?: (string | { id?: number; name: string })[];
+  paperPath?: string; paperUrl?: string; codeUrl?: string; datasetUrl?: string; weightsUrl?: string;
+}
+interface Props { paper: Paper; ogImage?: string }
+const { paper, ogImage } = Astro.props;
+
+const site = Astro.site ?? new URL('https://enderfga.cn');
+const pageUrl = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), site).href;
+const year = paper.bibtex?.match(/year\s*=\s*\{?(\d{4})/)?.[1] ?? String(new Date().getFullYear());
+const arxivId = [paper.paperPath, paper.paperUrl].map((u) => u?.match(/arxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})/)?.[1]).find(Boolean);
+const affs = paper.affiliations ?? [];
+const person = (a: Author) => {
+  const ids = a.aff ?? a.affiliations ?? [];
+  // Affiliations are either plain names (1-based) or { id, name } entries.
+  const affName = (i: number) => {
+    const hit = affs.find((x) => typeof x === 'object' && x.id === i) ?? affs[i - 1];
+    return typeof hit === 'string' ? hit : hit?.name;
+  };
+  const orgs = ids.map(affName).filter(Boolean).map((name) => ({ '@type': 'Organization', name }));
+  return { '@type': 'Person', name: a.name, ...(a.url ? { url: a.url } : {}), ...(orgs.length ? { affiliation: orgs } : {}) };
+};
+const authors = paper.authors.map(person);
+const articleId = `${pageUrl}#paper`;
+const sameAs = [arxivId && `https://arxiv.org/abs/${arxivId}`, paper.codeUrl].filter(Boolean);
+
+const graph: Record<string, unknown>[] = [{
+  '@type': 'ScholarlyArticle',
+  '@id': articleId,
+  headline: paper.title,
+  name: paper.title,
+  ...(paper.description ? { abstract: paper.description, description: paper.description } : {}),
+  author: authors,
+  datePublished: year,
+  url: pageUrl,
+  ...(ogImage ? { image: ogImage } : {}),
+  inLanguage: 'en',
+  ...(sameAs.length ? { sameAs } : {}),
+  ...(arxivId ? { identifier: { '@type': 'PropertyValue', propertyID: 'arXiv', value: arxivId } } : {}),
+}];
+if (paper.codeUrl) graph.push({
+  '@type': 'SoftwareSourceCode',
+  name: paper.short ?? paper.title,
+  codeRepository: paper.codeUrl,
+  url: paper.codeUrl,
+  ...(paper.description ? { description: paper.description } : {}),
+  author: authors,
+  citation: { '@id': articleId },
+});
+if (paper.datasetUrl) graph.push({
+  '@type': 'Dataset',
+  name: `${paper.short ?? paper.title} data`,
+  url: paper.datasetUrl,
+  description: `Data released with ${paper.title}.`,
+  creator: authors,
+  citation: { '@id': articleId },
+});
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+<link rel="canonical" href={pageUrl} />
+<meta name="citation_title" content={paper.title} />
+{paper.authors.map((a) => <meta name="citation_author" content={a.name} />)}
+<meta name="citation_publication_date" content={year} />
+{paper.venue && <meta name="citation_conference_title" content={paper.venue} />}
+{arxivId && <meta name="citation_arxiv_id" content={arxivId} />}
+{arxivId && <meta name="citation_pdf_url" content={`https://arxiv.org/pdf/${arxivId}`} />}
+<meta name="citation_abstract_html_url" content={pageUrl} />
+<script type="application/ld+json" set:html={ld} />
