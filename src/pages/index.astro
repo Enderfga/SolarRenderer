@@ -82,7 +82,11 @@ const ogImage = Astro.site ? new URL(media('media/film/solarrenderer-film.jpg'),
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" id="site-header">
-      <a class="wordmark" href="#home" aria-label="SolarRenderer home"><img src={asset('brand/solar-ring-96.png')} alt="" /><b><span>Solar</span>Renderer</b></a>
+      <div class="brand-group">
+        <a class="home-link" href="https://enderfga.cn/" aria-label="Guian Fang, homepage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" /><path d="M6 9.6V20h12V9.6" /></svg><span>Guian Fang</span></a>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <a class="wordmark" href="#home" aria-label="SolarRenderer home"><img src={asset('brand/solar-ring-96.png')} alt="" /><b><span>Solar</span>Renderer</b></a>
+      </div>
       <nav id="site-nav" aria-label="Main navigation">
         <a href="#film">Film</a><a href="#overview">Overview</a><a href="#structures">Structures</a><a href="#styles">Styles</a><a href="#method">Method</a><a href="#results">Results</a><a href="#comparison">Comparisons</a><a href="#data">Data</a>
       </nav>
@@ -246,7 +250,7 @@ const ogImage = Astro.site ? new URL(media('media/film/solarrenderer-film.jpg'),
         </div>
         <div class="footer-authors">
           <h2>Authors</h2>
-          <p class="footer-names">{paper.authors.map(a => <span>{a.name}{a.aff.length > 0 && <sup>{a.aff.join(',')}</sup>}</span>)}</p>
+          <p class="footer-names">{paper.authors.map(a => <span>{(a as { url?: string }).url ? <a href={(a as { url?: string }).url}>{a.name}</a> : a.name}{a.aff.length > 0 && <sup>{a.aff.join(',')}</sup>}</span>)}</p>
           <p class="footer-affiliations">{paper.affiliations.map((n, i) => <span><sup>{i + 1}</sup>{n}</span>)}</p>
           <p class="footer-note">Contact: <a href={`mailto:${paper.contact}`}>{paper.contact}</a></p>
         </div>
