@@ -18,6 +18,10 @@ A block-causal pair of the same LoRAs streams the clip block by block.
 
 ## News
 
+- **[2026-12]** SolarRenderer meets [AnyFlow 2.0](https://arxiv.org/abs/2612.05524)! Distilled from a zero-initialized LoRA (no four-step
+  warm start) on about 1% of our training clips, the causal streaming model wins **69%** of the decided
+  head-to-head comparisons against our causal release on the 208-case generalization benchmark. Weights and code
+  coming soon.
 - **[2026-10]** Try it in the browser: an [online demo](https://huggingface.co/spaces/Enderfga/SolarRenderer) on Hugging Face Spaces.
 - **[2026-10]** Code, weights, the shareable training data and the benchmark released.
 
@@ -105,6 +109,22 @@ If you use SolarRenderer in your research, please cite our paper.
   eprint = {2610.28630},
   archivePrefix = {arXiv},
   url    = {https://arxiv.org/abs/2610.28630}
+}
+```
+
+For the AnyFlow 2.0 version of SolarRenderer, please also cite
+[AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression](https://arxiv.org/abs/2612.05524):
+
+```bibtex
+@misc{gu2026anyflow2,
+  title  = {AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression},
+  author = {Gu, Yuchao and Fang, Guian and Song, Yiren and Wu, Junyi and Chen, Lan and Xin, Jingyu and
+            Jiang, Yuxin and Zhan, Guanqi and Lu, Liming and Chen, Junyu and Ge, Wenhang and Mao, Qi and
+            Ye, Yixuan and Lu, Dongyue and Huang, Junchao and Shou, Mike Zheng and Han, Song and Cai, Han},
+  year   = {2026},
+  eprint = {2612.05524},
+  archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2612.05524}
 }
 ```
 
