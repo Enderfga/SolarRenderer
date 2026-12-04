@@ -18,10 +18,11 @@ A block-causal pair of the same LoRAs streams the clip block by block.
 
 ## News
 
-- **[2026-12]** SolarRenderer meets [AnyFlow 2.0](https://arxiv.org/abs/2612.05524)! Distilled from a zero-initialized LoRA (no four-step
+- **[2026-12]** SolarRenderer meets [AnyFlow 2.0](https://arxiv.org/abs/2612.05524)
+  ([code](https://github.com/NVlabs/AnyFlow/tree/main/AnyFlow2.0))! Distilled from a zero-initialized LoRA (no four-step
   warm start) on about 1% of our training clips, the causal streaming model wins **69%** of the decided
-  head-to-head comparisons against our causal release on the 208-case generalization benchmark. Weights and code
-  coming soon.
+  head-to-head comparisons against our causal release on the 208-case generalization benchmark. **Our AnyFlow 2.0
+  four-step LoRA and its training code are coming soon.**
 - **[2026-10]** Try it in the browser: an [online demo](https://huggingface.co/spaces/Enderfga/SolarRenderer) on Hugging Face Spaces.
 - **[2026-10]** Code, weights, the shareable training data and the benchmark released.
 
