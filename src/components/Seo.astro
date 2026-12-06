@@ -8,6 +8,7 @@ interface Paper {
   title: string; short?: string; description?: string; venue?: string; bibtex?: string;
   authors: Author[]; affiliations?: (string | { id?: number; name: string })[];
   paperPath?: string; paperUrl?: string; codeUrl?: string; datasetUrl?: string; weightsUrl?: string;
+  datasetLicense?: string;
 }
 interface Props { paper: Paper; ogImage?: string }
 const { paper, ogImage } = Astro.props;
@@ -45,6 +46,14 @@ const graph: Record<string, unknown>[] = [{
   ...(sameAs.length ? { sameAs } : {}),
   ...(arxivId ? { identifier: { '@type': 'PropertyValue', propertyID: 'arXiv', value: arxivId } } : {}),
 }];
+// A bare { '@id' } reference is not a CreativeWork to a consumer that does not
+// resolve the graph, so the citation carries its own type, name and URL too.
+const citation = {
+  '@type': 'ScholarlyArticle',
+  '@id': articleId,
+  name: paper.title,
+  url: arxivId ? `https://arxiv.org/abs/${arxivId}` : pageUrl,
+};
 if (paper.codeUrl) graph.push({
   '@type': 'SoftwareSourceCode',
   name: paper.short ?? paper.title,
@@ -52,7 +61,7 @@ if (paper.codeUrl) graph.push({
   url: paper.codeUrl,
   ...(paper.description ? { description: paper.description } : {}),
   author: authors,
-  citation: { '@id': articleId },
+  citation,
 });
 if (paper.datasetUrl) graph.push({
   '@type': 'Dataset',
@@ -60,7 +69,9 @@ if (paper.datasetUrl) graph.push({
   url: paper.datasetUrl,
   description: `Data released with ${paper.title}.`,
   creator: authors,
-  citation: { '@id': articleId },
+  // Where the data states its terms; per-source datasets point at that section.
+  license: paper.datasetLicense ?? paper.datasetUrl,
+  citation,
 });
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 ---
