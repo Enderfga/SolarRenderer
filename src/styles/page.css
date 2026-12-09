@@ -160,6 +160,7 @@
 .elo-cell{display:flex;align-items:center;gap:10px}
 .elo-cell b{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
 .elo-track{height:6px;border-radius:99px;background:var(--paper-2);overflow:hidden}
+.elo-track-none{visibility:hidden}
 .elo-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9fb3bb,#6d838c);transition:width 1.2s cubic-bezier(.2,.8,.2,1) .2s}
 .in .elo-track i{width:var(--w)}
 .elo-ours{background:linear-gradient(90deg,rgba(217,165,72,.14),rgba(217,165,72,.04) 60%,transparent)}

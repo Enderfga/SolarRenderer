@@ -38,15 +38,17 @@ const dataSteps = [
 ];
 const types = typeSeen.size, unseen = [...typeSeen.values()].filter(v => !v).length;
 // Elo leaderboard: one board per judge question; medal places per column (equal ratings share a place), bars scaled
-// to the range of the board
-type EloRow = { name: string; sub: string; steps: string; ours: boolean; elo: Record<string, Record<string, number>> };
+// to the range of the board. A method not run on a split has null there and shows a dash, with no place or bar.
+type EloRow = { name: string; sub: string; steps: string; ours: boolean; elo: Record<string, Record<string, number> | null> };
 const eloRows = results.rows as EloRow[];
+const eloOf = (r: EloRow, col: string, q: string) => r.elo[col]?.[q] ?? null;
 const boards = results.questions.map(q => {
-  const all = eloRows.flatMap(r => results.columns.map(c => r.elo[c.key][q.key]));
+  const all = eloRows.flatMap(r => results.columns.map(c => eloOf(r, c.key, q.key))).filter((v): v is number => v !== null);
   const lo = Math.min(...all) - 50, hi = Math.max(...all);
   return { ...q, rows: eloRows.map(r => ({ ...r, cells: results.columns.map(c => {
-    const v = r.elo[c.key][q.key];
-    return { v, place: 1 + eloRows.filter(o => o.elo[c.key][q.key] > v).length, w: Math.max(0, (v - lo) / (hi - lo)) * 100 };
+    const v = eloOf(r, c.key, q.key);
+    if (v === null) return { v: null, place: Infinity, w: 0 };
+    return { v, place: 1 + eloRows.filter(o => (eloOf(o, c.key, q.key) ?? -Infinity) > v).length, w: Math.max(0, (v - lo) / (hi - lo)) * 100 };
   }) })) };
 });
 // Real-time clips above the film: one player, the hands-on clip first, a card per clip
@@ -184,9 +186,9 @@ const ogImage = Astro.site ? new URL(media('media/film/solarrenderer-film.jpg'),
                   {r.cells.map(c => <span class="elo-col">
                     <span class="elo-cell">
                       {c.place <= 3 ? <i class={`medal medal-${c.place}`} aria-label={`rank ${c.place}`}>{c.place}</i> : <i class="medal-none"></i>}
-                      <b>{c.v}</b>
+                      <b>{c.v ?? '–'}</b>
                     </span>
-                    <span class="elo-track"><i style={`--w:${c.w}%`}></i></span>
+                    {c.v === null ? <span class="elo-track elo-track-none"></span> : <span class="elo-track"><i style={`--w:${c.w}%`}></i></span>}
                   </span>)}
                 </div>)}
               </div>)}
